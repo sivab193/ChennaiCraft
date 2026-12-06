@@ -6,7 +6,8 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "check": "node --check src/index.js src/skills.js src/agent.js"
+    "models": "node src/list-models.js",
+    "check": "node --check src/index.js src/skills.js src/agent.js src/list-models.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

@@ -1,6 +1,6 @@
 # minecraft-agent
 
-Fast LLM-powered Minecraft companion agent built on **Mineflayer** and **OpenAI-compatible fast LLM APIs** (OpenRouter, Groq, Cerebras, OpenAI, Ollama, etc.).
+Fast LLM-powered Minecraft companion agent built on **Mineflayer** and **OpenAI-compatible fast LLM APIs** (Experiential Labs, OpenRouter, Groq, Cerebras, OpenAI, Ollama, etc.).
 
 Unlike slow screen-scraping / virtual-mouse bots, `minecraft-agent` connects as a second player over the Minecraft Java protocol:
 - **50ms real-time body** (`mineflayer`, `mineflayer-pathfinder`, `mineflayer-collectblock`) handles movement, pathfinding, block mining, swimming, and eating.
@@ -9,7 +9,7 @@ Unlike slow screen-scraping / virtual-mouse bots, `minecraft-agent` connects as 
 ## Features
 
 - **Dual instruction channels:** Command the bot from **in-game Minecraft chat (`T`)** or directly from the **terminal (`agent>`)**.
-- **Works with any fast OpenAI-compatible API:** Configured for **OpenRouter** (`google/gemini-2.5-flash`) out of the box; swap `LLM_BASE_URL` and `LLM_MODEL` for Groq, Cerebras, Together, OpenAI, or local Ollama.
+- **Works with Experiential Labs & any OpenAI-compatible API:** Configured for **Experiential Labs** (`https://api.experientiallabs.ai/v1`) out of the box (`EXPLABS_API_KEY`); also supports OpenRouter, Groq, Cerebras, OpenAI, or local Ollama by changing `LLM_BASE_URL` and `LLM_MODEL`.
 - **Zero-API-key quick commands:** Test movement and gathering immediately without an LLM key using `demo`, `wave`, `come`, `follow`, `guard`, `chop 4 wood`, `mine 4 stone`, `status`, or `stop`.
 - **Lightweight survival reflexes:** Automatically eats food from inventory when hungry and swims up in water.
 
@@ -28,7 +28,7 @@ cp .env.example .env
 ```
 
 ### 3. Configure `.env`
-Add your OpenRouter (or other fast LLM) API key to `.env`:
+Add your **Experiential Labs** API key (from [docs.experientiallabs.ai](https://docs.experientiallabs.ai/docs)) to `.env`:
 
 ```env
 MC_HOST=localhost
@@ -36,9 +36,16 @@ MC_PORT=25565
 MC_USERNAME=AgentBot
 MC_AUTH=offline
 
-LLM_API_KEY=sk-or-v1-your-key-here
-LLM_BASE_URL=https://openrouter.ai/api/v1
-LLM_MODEL=google/gemini-2.5-flash
+EXPLABS_API_KEY=xpl_your_key_here
+LLM_BASE_URL=https://api.experientiallabs.ai/v1
+LLM_MODEL=gemini-3.8-flash
+```
+
+Other great fast slugs on Experiential Labs include `claude-haiku-5.5`, `glm-5.3-flash`, `deepseek-v4.1-flash-1017`, and `gpt-6-luna`. List available models from your configured gateway anytime with:
+```bash
+npm run models
+# or filter by keyword:
+npm run models fast
 ```
 
 > **Note for Singleplayer ("Open to LAN"):**  

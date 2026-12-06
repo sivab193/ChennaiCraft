@@ -273,10 +273,14 @@ export class MinecraftAgent {
       ? new OpenAI({
           apiKey: config.apiKey,
           baseURL: config.baseURL,
-          defaultHeaders: {
-            'HTTP-Referer': 'https://github.com/local/minecraft-agent',
-            'X-Title': 'minecraft-agent',
-          },
+          ...(config.baseURL.includes('openrouter.ai')
+            ? {
+                defaultHeaders: {
+                  'HTTP-Referer': 'https://github.com/sivab193/minecraft-agent',
+                  'X-Title': 'minecraft-agent',
+                },
+              }
+            : {}),
         })
       : null;
   }
@@ -308,7 +312,7 @@ export class MinecraftAgent {
 
       if (!this.client) {
         this.reply(
-          'No LLM_API_KEY set in .env yet. Quick commands available: demo, come, follow, guard, chop 4 wood, mine 4 stone, status, stop.'
+          'No API key set in .env yet (EXPLABS_API_KEY / LLM_API_KEY). Quick commands: demo, come, follow, guard, chop 4 wood, mine 4 stone, status, stop.'
         );
         return;
       }

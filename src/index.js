@@ -13,9 +13,17 @@ const config = {
   username: process.env.MC_USERNAME || 'AgentBot',
   auth: process.env.MC_AUTH || 'offline',
   version: process.env.MC_VERSION || false,
-  apiKey: process.env.LLM_API_KEY || process.env.OPENROUTER_API_KEY || '',
-  baseURL: process.env.LLM_BASE_URL || 'https://openrouter.ai/api/v1',
-  model: process.env.LLM_MODEL || 'google/gemini-2.5-flash',
+  apiKey:
+    process.env.LLM_API_KEY ||
+    process.env.EXPLABS_API_KEY ||
+    process.env.OPENROUTER_API_KEY ||
+    '',
+  baseURL:
+    process.env.LLM_BASE_URL ||
+    (process.env.OPENROUTER_API_KEY && !process.env.EXPLABS_API_KEY
+      ? 'https://openrouter.ai/api/v1'
+      : 'https://api.experientiallabs.ai/v1'),
+  model: process.env.LLM_MODEL || 'gemini-3.8-flash',
   chatPrefix: process.env.CHAT_PREFIX || '',
   ownerUsername: process.env.OWNER_USERNAME || '',
   autoGreet: (process.env.AUTO_GREET || 'true').toLowerCase() === 'true',
