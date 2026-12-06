@@ -43,6 +43,23 @@ const bot = mineflayer.createBot({
   ...(config.version ? { version: config.version } : {}),
 });
 
+// Minecraft 26.3 rejects a second movement packet unless the client ends its
+// tick. Mineflayer's released build does not send tick_end yet, so pair it with
+// each movement packet. Older protocols may not know this packet; keep those
+// connections working by ignoring the unsupported-packet error.
+const writeClientPacket = bot._client.write.bind(bot._client);
+bot._client.write = (name, packet) => {
+  const result = writeClientPacket(name, packet);
+  if (['position', 'position_look', 'look', 'flying'].includes(name)) {
+    try {
+      writeClientPacket('tick_end', {});
+    } catch {
+      // tick_end is only available on newer Java protocols
+    }
+  }
+  return result;
+};
+
 bot.loadPlugin(pathfinder);
 bot.loadPlugin(collectBlockPlugin);
 

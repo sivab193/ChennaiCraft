@@ -51,6 +51,7 @@ npm run models fast
 > **Note for Singleplayer / TLauncher:** The agent joins as a second Minecraft player; it cannot attach directly to a save file or the single-player process. For an offline bot, run a local Paper or vanilla server with `online-mode=false`, and point both your Minecraft client and the bot at that server. Copy the world into the server folder first; keep the original save as a backup. Bind the server to `127.0.0.1` and do not expose an offline-mode server to the internet.
 >
 > **Minecraft 26.3:** The currently released Mineflayer client supports through 26.1; upstream 26.3 support is still in progress. A working bridge is ViaProxy 3.4.13 or later, which supports 26.3. Run Paper 26.3 on port 25565, then start ViaProxy:
+> This agent sends the `tick_end` movement packet needed to stay connected to 26.3 servers; see the [upstream Mineflayer issue](https://github.com/PrismarineJS/mineflayer/issues/4189).
 >
 > In the Paper server's `server.properties`, use:
 >
