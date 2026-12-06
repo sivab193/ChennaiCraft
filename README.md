@@ -48,10 +48,24 @@ npm run models
 npm run models fast
 ```
 
-> **Note for Singleplayer ("Open to LAN"):**  
-> Vanilla Java Edition *Open to LAN* enforces Microsoft auth (`online-mode=true`), which rejects `MC_AUTH=offline` bots (and signing the bot into your own Microsoft account kicks you out). Either:
-> - **Recommended:** Run a local **PaperMC** or vanilla `server.jar` with `online-mode=false` in `server.properties` (you can copy your singleplayer world from `~/Library/Application Support/minecraft/saves/<World>` on macOS), **or**
-> - Install a client LAN mod (such as **LAN Server Properties**) to allow `online-mode=false` on Open to LAN and set `MC_PORT` in `.env` to your LAN port.
+> **Note for Singleplayer / TLauncher:** The agent joins as a second Minecraft player; it cannot attach directly to a save file or the single-player process. For an offline bot, run a local Paper or vanilla server with `online-mode=false`, and point both your Minecraft client and the bot at that server. Copy the world into the server folder first; keep the original save as a backup. Bind the server to `127.0.0.1` and do not expose an offline-mode server to the internet.
+>
+> **Minecraft 26.3:** The currently released Mineflayer client supports through 26.1; upstream 26.3 support is still in progress. A working bridge is ViaProxy 3.4.13 or later, which supports 26.3. Run Paper 26.3 on port 25565, then start ViaProxy:
+>
+> In the Paper server's `server.properties`, use:
+>
+> ```properties
+> server-ip=127.0.0.1
+> server-port=25565
+> online-mode=false
+> level-name=world
+> ```
+>
+> ```bash
+> java -jar ViaProxy-3.4.14.jar cli --target-address 127.0.0.1:25565 --target-version 26.3
+> ```
+>
+> ViaProxy listens on port 25568 by default. Set the agent's `.env` to `MC_HOST=127.0.0.1`, `MC_PORT=25568`, `MC_AUTH=offline`, and `MC_VERSION=26.1`. In TLauncher, join the Paper server directly at `localhost` (port `25565`). Paper 26.1 and newer requires Java 25. Accept Paper's EULA yourself before its first successful start. See [Paper's Java requirements](https://docs.papermc.io/paper/getting-started/) and the [Mineflayer 26.3 compatibility discussion](https://github.com/PrismarineJS/mineflayer/discussions/4190).
 
 ### 4. Run
 ```bash
