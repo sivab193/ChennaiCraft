@@ -1,92 +1,112 @@
-# minecraft-agent
+# ChennaiCraft
 
-Fast LLM-powered Minecraft companion agent built on **Mineflayer** and **OpenAI-compatible fast LLM APIs** (Experiential Labs, OpenRouter, Groq, Cerebras, OpenAI, Ollama, etc.).
+Build Chennai into a Minecraft Java world one 1 km map cell at a time, inspect it on a local map, and optionally connect a Mineflayer agent to explore and build with you.
 
-Unlike slow screen-scraping / virtual-mouse bots, `minecraft-agent` connects as a second player over the Minecraft Java protocol:
-- **50ms real-time body** (`mineflayer`, `mineflayer-pathfinder`, `mineflayer-collectblock`) handles movement, pathfinding, block mining, swimming, and eating.
-- **Fast LLM tool-calling brain** translates natural language instructions into multi-step actions (gather -> craft -> place -> give -> guard).
+ChennaiCraft includes the agent, the Flask grid runner, and the Chennai MBTiles source data. It does not include a Paper server jar, generated world, or anyone's Minecraft save.
 
-## Features
+## Requirements
 
-- **Dual instruction channels:** Command the bot from **in-game Minecraft chat (`T`)** or directly from the **terminal (`agent>`)**.
-- **Works with Experiential Labs & any OpenAI-compatible API:** Configured for **Experiential Labs** (`https://api.experientiallabs.ai/v1`) out of the box (`EXPLABS_API_KEY`); also supports OpenRouter, Groq, Cerebras, OpenAI, or local Ollama by changing `LLM_BASE_URL` and `LLM_MODEL`.
-- **Zero-API-key quick commands:** Test movement and gathering immediately without an LLM key using `demo`, `wave`, `come`, `follow`, `guard`, `chop 4 wood`, `mine 4 stone`, `status`, or `stop`.
-- **Lightweight survival reflexes:** Automatically eats food from inventory when hungry and swims up in water.
+- macOS
+- Node.js 18 or newer
+- Python 3.12
+- Java 25 or newer for Paper 26.3
+- An internet connection for package installation and the map baselayer
 
-## Quick Setup (macOS / Linux / Windows)
+Install the system dependencies with Homebrew:
 
-### 1. Prerequisites
-- **Node.js 18+** (tested on Node 20+ and Node 26)
-- **Minecraft: Java Edition**
-
-### 2. Install
 ```bash
-git clone https://github.com/sivab193/minecraft-agent.git
-cd minecraft-agent
+brew install node python@3.12 openjdk@25
+```
+
+## Get the project
+
+```bash
+git clone https://github.com/sivab193/ChennaiCraft.git
+cd ChennaiCraft
 npm install
 cp .env.example .env
 ```
 
-### 3. Configure `.env`
-Add your **Experiential Labs** API key (from [docs.experientiallabs.ai](https://docs.experientiallabs.ai/docs)) to `.env`:
+The Chennai source extract is already in `chennaiData/`. Its source and attribution terms are documented in [`chennaiData/NOTICE.md`](chennaiData/NOTICE.md).
 
-```env
-MC_HOST=localhost
-MC_PORT=25565
-MC_USERNAME=AgentBot
-MC_AUTH=offline
+Download a Paper 26.3 server jar from [PaperMC](https://papermc.io/downloads/paper) and place it at the repository root as `paper-26.3-273.jar`. The jar and generated server files stay local and are ignored by Git.
 
-EXPLABS_API_KEY=xpl_your_key_here
-LLM_BASE_URL=https://api.experientiallabs.ai/v1
-LLM_MODEL=gemini-3.8-flash
-```
+## Generate Chennai cells
 
-Other great fast slugs on Experiential Labs include `claude-haiku-5.5`, `glm-5.3-flash`, `deepseek-v4.1-flash-1017`, and `gpt-6-luna`. List available models from your configured gateway anytime with:
+Double-click `Start-Chennai-Grid-Runner.command`, or start it from Terminal:
+
 ```bash
-npm run models
-# or filter by keyword:
-npm run models fast
+./Start-Chennai-Grid-Runner.command
 ```
 
-> **Note for Singleplayer / TLauncher:** The agent joins as a second Minecraft player; it cannot attach directly to a save file or the single-player process. For an offline bot, run a local Paper or vanilla server with `online-mode=false`, and point both your Minecraft client and the bot at that server. Copy the world into the server folder first; keep the original save as a backup. Bind the server to `127.0.0.1` and do not expose an offline-mode server to the internet.
->
-> **Minecraft 26.3:** The currently released Mineflayer client supports through 26.1; upstream 26.3 support is still in progress. A working bridge is ViaProxy 3.4.13 or later, which supports 26.3. Run Paper 26.3 on port 25565, then start ViaProxy:
-> This agent sends the `tick_end` movement packet needed to stay connected to 26.3 servers; see the [upstream Mineflayer issue](https://github.com/PrismarineJS/mineflayer/issues/4189).
->
-> In the Paper server's `server.properties`, use:
->
-> ```properties
-> server-ip=127.0.0.1
-> server-port=25565
-> online-mode=false
-> level-name=world
-> ```
->
-> ```bash
-> java -jar ViaProxy-3.4.14.jar cli --target-address 127.0.0.1:25565 --target-version 26.3
-> ```
->
-> ViaProxy listens on port 25568 by default. Set the agent's `.env` to `MC_HOST=127.0.0.1`, `MC_PORT=25568`, `MC_AUTH=offline`, and `MC_VERSION=26.1`. In TLauncher, join the Paper server directly at `localhost` (port `25565`). Paper 26.1 and newer requires Java 25. Accept Paper's EULA yourself before its first successful start. See [Paper's Java requirements](https://docs.papermc.io/paper/getting-started/) and the [Mineflayer 26.3 compatibility discussion](https://github.com/PrismarineJS/mineflayer/discussions/4190).
+On first launch the script creates a Python 3.12 environment and installs the runner requirements. It opens the dashboard at <http://127.0.0.1:8765>.
 
-### 4. Run
-```bash
-npm start
+1. Read the [Minecraft EULA](https://www.minecraft.net/en-us/eula). Check the consent box in the dashboard to accept it, then click **Create world** to prepare the separate Chennai Paper world. The runner does not accept the EULA for you.
+2. Select a square on the map or search for a cell ID such as `R47-C22`.
+3. Click **Generate selected cell**. Completed cells turn green; the coverage bar shows how many cells are done and how many remain.
+4. Generate more cells whenever you want. They are added to the same world and the dashboard remembers completion.
+
+The map uses approximately one Minecraft block per ground metre. The 2020 zoom-14 extract includes roads, water, land use, and mapped building footprints; it does not contain aerial imagery, detailed building interiors, or a useful elevation model. Generation is CPU-bound and does not require a GPU.
+
+## Join the generated world
+
+In the dashboard click **Start server**. In TLauncher choose Minecraft Java 26.3 and join:
+
+```text
+localhost:25566
 ```
+
+Enter your player name in the dashboard, then use **Make operator** and **Teleport to selected cell**. Stop the Paper server before generating more cells. The server binds to `127.0.0.1` and uses offline mode for the local test workflow; do not expose it to the internet.
+
+## Connect the agent
+
+The agent joins as a second player. It cannot attach directly to a single-player save. For Minecraft 26.3, use ViaProxy because the Mineflayer protocol version used here targets 26.1.
+
+1. Download [ViaProxy 3.4.14](https://github.com/ViaVersion/ViaProxy/releases/tag/v3.4.14) and run it in a second Terminal window while the Chennai Paper server is running:
+
+   ```bash
+   java -jar ViaProxy-3.4.14.jar cli --target-address 127.0.0.1:25566 --target-version 26.3
+   ```
+
+   ViaProxy listens on port `25568` by default.
+2. In `.env`, point the agent to ViaProxy:
+
+   ```env
+   MC_HOST=127.0.0.1
+   MC_PORT=25568
+   MC_USERNAME=AgentBot
+   MC_AUTH=offline
+   MC_VERSION=26.1
+   ```
+
+3. For natural-language commands, add an LLM API key in `.env`. Supported providers include Experiential Labs, OpenRouter, Groq, Cerebras, OpenAI, and Ollama. The built-in commands such as `chop 4 wood`, `mine 4 stone`, `follow`, and `status` work without an API key.
+4. Start the agent:
+
+   ```bash
+   npm start
+   ```
+
+Issue commands in Minecraft chat or in the terminal prompt. See [How to Command the Bot](#how-to-command-the-bot) below.
 
 ## How to Command the Bot
 
-Once `AgentBot` spawns in your world, type instructions either in **Minecraft chat (`T`)** or the **terminal prompt (`agent>`)**:
+Once `AgentBot` joins, send commands in Minecraft chat (`T`) or at the terminal prompt (`agent>`):
 
-- `demo` — waves at you, chops 2 logs, and walks back to you
-- `follow me` / `come here` / `stop`
+- `demo` — waves, chops two logs, and walks back to you
+- `follow me`, `come here`, or `stop`
 - `chop 6 oak logs and craft planks`
 - `mine 8 stone`
-- `guard me` — follows you and attacks nearby hostile mobs
+- `guard me`
 - `give me 4 oak_planks`
-- `status` — prints position, health, food, and inventory
+- `status` — shows position, health, food, and inventory
 
-## Architecture
+## Keep generated files local
 
-- `src/index.js` — Mineflayer connection lifecycle, survival reflexes, chat & CLI input.
-- `src/agent.js` — OpenAI-compatible multi-step tool-calling loop and fast built-in commands.
-- `src/skills.js` — Deterministic Mineflayer skills (`collectBlocks`, `craftItem`, `followPlayer`, `startGuardMode`, `placeBlockNear`, `giveItemsToPlayer`, `getStateSummary`, etc.).
+Git ignores `.env`, Python environments, the Paper jar, logs, and the `ChennaiGridServer/` world directory. Your `.env` contains a private API key: do not commit it. The existing Marina world is not part of this repository and is not modified by the grid runner.
+
+## Project layout
+
+- `src/` — Mineflayer agent and deterministic Minecraft skills
+- `chennai-grid-runner/` — Flask dashboard and OpenMapTiles-to-Minecraft generator
+- `chennaiData/` — Chennai MBTiles input and attribution notice
+- `Start-Chennai-Grid-Runner.command` — macOS setup and launch script

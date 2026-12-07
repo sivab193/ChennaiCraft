@@ -276,8 +276,8 @@ export class MinecraftAgent {
           ...(config.baseURL.includes('openrouter.ai')
             ? {
                 defaultHeaders: {
-                  'HTTP-Referer': 'https://github.com/sivab193/minecraft-agent',
-                  'X-Title': 'minecraft-agent',
+                  'HTTP-Referer': 'https://github.com/sivab193/ChennaiCraft',
+                  'X-Title': 'ChennaiCraft',
                 },
               }
             : {}),

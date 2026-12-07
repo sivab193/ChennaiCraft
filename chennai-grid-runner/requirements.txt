@@ -1,0 +1,8 @@
+amulet-core==1.9.53
+amulet-leveldb==1.0.7
+Flask>=3.1,<4
+mapbox-vector-tile>=2.2,<3
+mercantile>=1.2,<2
+numpy>=1.24,<2.0
+Pillow>=11
+Shapely>=2.1

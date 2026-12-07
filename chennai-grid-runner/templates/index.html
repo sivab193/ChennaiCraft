@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Chennai, block by block · Grid Runner</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-lockup">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M5 9.5 20 4l15 5.5v21L20 36 5 30.5v-21Z" stroke="currentColor" stroke-width="1.5"/>
+          <path d="m5.5 10 14.5 5.5L34.5 10M20 16v19M12 7l15 8M28 7l-15 8" stroke="currentColor" stroke-width="1.25"/>
+          <circle cx="20" cy="20" r="3.1" fill="#f0c987"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Chennai, block by block</h1>
+        <p class="subtitle">Build the city one map cell at a time.</p>
+      </div>
+    </div>
+    <div class="header-status" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="worldStatus">Checking the world…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="map-panel" aria-labelledby="mapHeading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="mapHeading">Map workspace</h2>
+          <p>Click a square to inspect it. Each cell covers up to 1 km × 1 km.</p>
+        </div>
+        <span class="grid-total"><span class="grid-total-dot" aria-hidden="true"></span><span id="gridTotal">Loading cells</span></span>
+        <label class="search-label" for="cellSearch">Jump to cell</label>
+        <input id="cellSearch" type="search" list="cellIds" placeholder="R27-C41" autocomplete="off" spellcheck="false">
+        <datalist id="cellIds"></datalist>
+        <button class="button button-quiet" id="findCell" type="button">Go</button>
+      </div>
+      <section class="city-coverage" aria-label="Chennai map coverage">
+        <div class="coverage-heading">
+          <label for="cityProgress">Chennai coverage</label>
+          <span id="cityPercent" class="coverage-percent">0%</span>
+        </div>
+        <progress id="cityProgress" class="city-progress" max="1" value="0">0%</progress>
+        <p id="cityProgressSummary" class="coverage-summary" role="status" aria-live="polite">0 of 0 cells complete · 0 remaining</p>
+      </section>
+      <div id="map" role="region" aria-labelledby="mapHeading"></div>
+      <div class="map-footer">
+        <div class="legend" aria-label="Grid status legend">
+          <span><i class="swatch swatch-ready"></i> Available</span>
+          <span><i class="swatch swatch-queued"></i> Queued</span>
+          <span><i class="swatch swatch-running"></i> Building</span>
+          <span><i class="swatch swatch-done"></i> Complete</span>
+          <span><i class="swatch swatch-failed"></i> Needs attention</span>
+        </div>
+        <p class="attribution">Grid data © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · © <a href="https://www.maptiler.com/copyright/">MapTiler</a></p>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <section class="cell-card" aria-labelledby="selectedHeading">
+        <div class="cell-card-topline">
+          <span id="cellStatusBadge" class="cell-status-badge">Choose one</span>
+        </div>
+        <h2 id="selectedHeading">Choose a cell</h2>
+        <p id="cellDescription" class="cell-description">Click a square on the map.</p>
+        <button class="button button-primary" id="generateCell" type="button" disabled>
+          <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.25v9.5M3.25 8h9.5"/></svg></span>
+          <span>Generate this cell</span>
+        </button>
+        <p id="queueMessage" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="work-card" aria-labelledby="progressHeading">
+        <div class="section-title-row">
+          <div>
+            <h2 id="progressHeading">Cell progress</h2>
+          </div>
+          <span id="progressPercent" class="percent">0%</span>
+        </div>
+        <label class="progress-label" for="cellProgress" id="progressLabel">Waiting for a cell</label>
+        <progress id="cellProgress" max="100" value="0">0%</progress>
+        <div class="progress-meta">
+          <span id="rowProgress">Rows —</span>
+          <span id="eta">Time left —</span>
+        </div>
+        <button class="button button-danger" id="cancelJob" type="button" disabled>Pause after this row</button>
+        <div class="counts" aria-label="Grid cell counts">
+          <div><strong id="countDone">0</strong><span>complete</span></div>
+          <div><strong id="countQueued">0</strong><span>queued</span></div>
+          <div><strong id="countReady">0</strong><span>available</span></div>
+        </div>
+      </section>
+
+      <section class="server-card" aria-labelledby="paperHeading">
+        <div class="section-title-row">
+          <div>
+            <h2 id="paperHeading">Paper server</h2>
+          </div>
+          <span id="paperBadge" class="badge">Not initialized</span>
+        </div>
+        <p class="server-description">A separate fresh 26.3 world. Your Marina save and current server remain untouched.</p>
+        <label class="eula-consent" for="eulaAccepted">
+          <input id="eulaAccepted" type="checkbox">
+          <span>I have read and accept the <a href="https://www.minecraft.net/en-us/eula" target="_blank" rel="noopener noreferrer">Minecraft EULA</a>.</span>
+        </label>
+        <div class="button-row">
+          <button class="button button-secondary" id="initializeWorld" type="button" disabled>Create world</button>
+          <button class="button button-secondary" id="startPaper" type="button" disabled>Start server</button>
+          <button class="button button-quiet" id="stopPaper" type="button" disabled>Stop</button>
+        </div>
+        <label class="player-label" for="playerName">TLauncher player name</label>
+        <div class="button-row player-controls">
+          <input id="playerName" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Minecraft username">
+          <button class="button button-secondary" id="opPlayer" type="button" disabled>Make operator</button>
+          <button class="button button-secondary" id="tpPlayer" type="button" disabled>Teleport to selected cell</button>
+        </div>
+        <p class="server-hint">Join <code>localhost:25566</code>, then use your name to enable operator and teleport controls.</p>
+        <p id="serverMessage" class="message" role="status" aria-live="polite"></p>
+        <details>
+          <summary>Recent Paper log</summary>
+          <pre id="serverLog" tabindex="0" aria-label="Recent Paper server log">No Paper log yet.</pre>
+        </details>
+      </section>
+
+      <p class="footnote">Generating uses CPU and writes the world locally. Stop Paper before adding more cells. A 1 km cell may take a while.</p>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

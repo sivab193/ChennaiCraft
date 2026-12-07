@@ -2,3 +2,9 @@ node_modules/
 .env
 *.log
 .DS_Store
+__pycache__/
+chennai-grid-runner/.venv*/
+chennai-grid-runner/runner_state.json*
+ChennaiGridServer/
+paper-*.jar
+ViaProxy-*.jar
