@@ -31,7 +31,7 @@ button, input { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
 h1, h2, p { margin-top: 0; }
 h1 { margin: 0; font-size: clamp(1.75rem, 2.5vw, 2.45rem); font-weight: 690; letter-spacing: -.045em; line-height: 1.08; }
-h2 { margin-bottom: .25rem; font-size: 1.22rem; font-weight: 640; letter-spacing: -.025em; line-height: 1.2; }
+h2 { margin-bottom: .25rem; font-size: 1.3rem; font-weight: 640; letter-spacing: -.025em; line-height: 1.2; }
 p { margin-bottom: 0; }
 
 .topbar {
